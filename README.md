@@ -84,7 +84,7 @@ But there's just a small problem, `MacBookPro14,3` is [only supported up to macO
 | Working               | Integrated GPU hardware acceleration                                                      |
 | Working               | All USB ports at their max speed                                                          |
 | Working               | Gigabit ethernet                                                                          |
-| Working               | WiFi (using [HeliPort](https://github.com/OpenIntelWireless/HeliPort/))                   |
+| Working               | WiFi                                                                                      |
 | Working               | Onboard audio and integrated speaker 2.0 (no subwoofer)                                   |
 | Working               | Touchpad/trackpad with gestures (this one took a LOT of work and research)                |
 | Working               | Keyboard                                                                                  |
@@ -94,7 +94,7 @@ But there's just a small problem, `MacBookPro14,3` is [only supported up to macO
 | Working               | Integrated webcam                                                                         |
 | Working               | SDHC card reader                                                                          |
 | Working               | Dell sensors                                                                              |
-| Working               | Sleep and wake (one caveat, the keyboard backlight stays on during sleep)                 |
+| Working               | Wake                                                                                      |
 | Working               | SIP enabled                                                                               |
 | Working               | DRM support                                                                               |
 | Working               | App Store                                                                                 |
@@ -102,9 +102,10 @@ But there's just a small problem, `MacBookPro14,3` is [only supported up to macO
 | Partially working     | Bluetooth - Some devices are discoverable, but you can't connect to them. [This is a known _IntelBluetoothFirmware_ issue](https://openintelwireless.github.io/IntelBluetoothFirmware/FAQ.html#i-can-t-connect-to-device-xxx-but-it-s-successfully-discovered) |
 | Not working           | NVIDIA GeForce GTX 1050 Ti (not supported, disabled using an SSDT)                        |
 | Not working           | HDMI - Since the port is directly connected to the dGPU, it doesn't work at all           |
-| Not working           | Location and Continuity services ([not compatible](https://openintelwireless.github.io/itlwm/FAQ.html#usage) with `itlwm.kext`)                                                                                                        |
+| Not working           | Sleep (the keyboard backlight stays on when the monitor is off)                           |
 | Not working           | OTA updates - Instead of downloading a small sized update for a minor version, you'll have to download the full installer                                                                                                           |
 | Needs further testing | 3.5mm jack - The headset earbuds work, but the mic does not. I have to test with a different `layout-id` |
+| Needs further testing | Location and Continuity services                                                          |
 | Not tested            | Battery readings (my laptop does not have a physical battery)                             |
 | Not tested            | FileVault                                                                                 |
 
@@ -131,7 +132,7 @@ You MUST add your own _System Serial Number_, _System UUID_, _MLB_ and _ROM_ in 
 
 ## NVRAM values in `config.plist`
 
-- `boot-args`: Keep `-v keepsyms=1 debug=0x100` for verbose mode in case you need to troubleshoot boot issues. Once your hackintosh works fine after setting everything up, you can remove all the arguments (except `keepsyms=1`) to just see the Apple logo instead of a cascade of white text
+- `boot-args`: Keep `-v keepsyms=1 debug=0x100` for verbose mode in case you need to troubleshoot boot issues. Once your hackintosh works fine after setting everything up, you can remove all the arguments to just see the Apple logo instead of a cascade of white text
 - `prev-lang:kbd`: I'm using `es_419-ES:89` because I have a Latin American keyboard, but you should definitely change this value to match your keyboard (e.g.: `en-US:0`). Check the available values in [this page](https://github.com/acidanthera/OpenCorePkg/blob/master/Utilities/AppleKeyboardLayouts/AppleKeyboardLayouts.txt)
 
 ## BIOS settings
@@ -196,10 +197,7 @@ USB EFI partition/
 
 Make sure to download the following tools and copy them into the USB installer or use a second USB stick:
 
-- [HeliPort](https://github.com/OpenIntelWireless/HeliPort)
 - [MountEFI](https://github.com/corpnewt/MountEFI)
-
-You should do this before installing macOS because you will not have access to a WiFi network to download them until you install _HeliPort_. You should have Internet via ethernet though, so you could just connect your laptop to your router using a cable until you have WiFi working on the computer.
 
 # First boot and installation
 
@@ -234,10 +232,6 @@ At the OpenCore boot picker:
 
 1. Once at the desktop run [MountEFI](https://github.com/corpnewt/MountEFI) and mount both the USB and internal SSD EFI partitions
 2. Copy the EFI folder from the USB to the internal SSD EFI partition. You can now boot without the USB installer
-
-## Getting WiFi working
-
-You will see no available WiFi networks on the top bar or in `System Settings > Wi-Fi`. Since we are using `itlwm.kext` to get WiFi working, you need to install an app called [HeliPort](https://github.com/OpenIntelWireless/HeliPort) to see and connect to the available networks around you.
 
 ## USB mapping
 
@@ -327,7 +321,9 @@ No.
 
 ## Will this EFI work with macOS Sequoia
 
-It should work just fine. You could even tweak it to make it more secure by modifying the following in the `config.plist`:
+It should work just fine changing a kext: `AirportItlwm`. Right now I'm using a fork that only works with Tahoe, so remove `AirportItlwm.kext` from the Kexts folder and add the latest version for Sequoia from [here](https://github.com/laobamac/itlwm/releases).
+
+You could even tweak it to make it more secure by modifying the following in the `config.plist`:
 
 - `NVRAM > Add > 7C436110-AB2A-4BBB-A880-FE41995C9F82 > csr-active-config: 00000000`
 - `Misc > Security > SecureBootModel: Default`
@@ -404,10 +400,6 @@ For other issues I recommend you to check the following:
 
 # Recommended apps
 
-## Necessary apps for your hackintosh
-
-- [HeliPort](https://github.com/OpenIntelWireless/HeliPort) - Since you are using `itlwm.kext`, you need this app to make your WiFi work
-
 ## Apps to improve usability
 
 - [Raycast](https://www.raycast.com/) - Because Spotlight sucks
@@ -430,6 +422,7 @@ For other issues I recommend you to check the following:
   - [Using unsupported Board-IDs with macOS 11.3 to 26](https://github.com/5T33Z0/OC-Little-Translated/tree/main/Content/09_Board-ID_VMM-Spoof)
 - [OCLP-4-Hackintosh](https://github.com/5T33Z0/OCLP4Hackintosh)
     - [Re-enabling Audio in macOS Tahoe beta 2+](https://github.com/5T33Z0/OCLP4Hackintosh/blob/main/Enable_Features/Audio_Tahoe.md)
+    - [Alternative Repositories](https://github.com/5T33Z0/OCLP4Hackintosh/blob/main/docs/Forks.md)
 - [OpenCore Visual Beginners Guide](https://chriswayg.gitbook.io/opencore-visual-beginners-guide)
 - [On fixing the trackpad (solution included)](https://github.com/Lukitronix/How-to-make-a-Hackintosh/issues/1)
 - [Enable I2C Trackpad (VoodooI2C) - Not a Guide... not really](https://olarila.com/topic/5644-enable-i2c-trackpad-voodooi2c-not-a-guide-not-really/)
