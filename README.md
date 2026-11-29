@@ -2,7 +2,7 @@
 
 [![MacBook Pro Tahoe desktop](assets/macbook-pro-tahoe-desktop.webp "MacBook Pro Tahoe desktop")](assets/macbook-pro-tahoe-desktop.webp)
 
-[![macOS](https://img.shields.io/badge/macOS-Tahoe%2026.7.2-d3a94e?style=for-the-badge)](#) [![OpenCore](https://img.shields.io/badge/OpenCore-1.0.8-41a1bf?style=for-the-badge)](#) [![Dell BIOS](https://img.shields.io/badge/Dell%20BIOS-1.15.0-b75252?style=for-the-badge)](#)
+[![macOS](https://img.shields.io/badge/macOS-Tahoe%2026.7.3-d3a94e?style=for-the-badge)](#) [![OpenCore](https://img.shields.io/badge/OpenCore-1.0.8-41a1bf?style=for-the-badge)](#) [![Dell BIOS](https://img.shields.io/badge/Dell%20BIOS-1.15.0-b75252?style=for-the-badge)](#)
 
 This is my manually built EFI following [Dortania's OpenCore Install Guide](https://dortania.github.io/OpenCore-Install-Guide/) that uses the [OpenCore bootloader](https://github.com/acidanthera/OpenCorePkg).
 
@@ -99,13 +99,14 @@ But there's just a small problem, `MacBookPro14,3` is [only supported up to macO
 | Working               | DRM support                                                                               |
 | Working               | App Store                                                                                 |
 | Working               | iServices                                                                                 |
+| Working               | Location                                                                                  |
+| Working               | OTA updates                                                                               |
 | Partially working     | Bluetooth - Some devices are discoverable, but you can't connect to them. [This is a known _IntelBluetoothFirmware_ issue](https://openintelwireless.github.io/IntelBluetoothFirmware/FAQ.html#i-can-t-connect-to-device-xxx-but-it-s-successfully-discovered) |
 | Not working           | NVIDIA GeForce GTX 1050 Ti (not supported, disabled using an SSDT)                        |
 | Not working           | HDMI - Since the port is directly connected to the dGPU, it doesn't work at all           |
 | Not working           | Sleep (the keyboard backlight stays on when the monitor is off)                           |
-| Not working           | OTA updates - Instead of downloading a small sized update for a minor version, you'll have to download the full installer                                                                                                           |
 | Needs further testing | 3.5mm jack - The headset earbuds work, but the mic does not. I have to test with a different `layout-id` |
-| Needs further testing | Location and Continuity services                                                          |
+| Needs further testing | Continuity services                                                          |
 | Not tested            | Battery readings (my laptop does not have a physical battery)                             |
 | Not tested            | FileVault                                                                                 |
 
@@ -321,12 +322,11 @@ No.
 
 ## Will this EFI work with macOS Sequoia
 
-It should work just fine changing a kext: `AirportItlwm`. Right now I'm using a fork that only works with Tahoe, so remove `AirportItlwm.kext` from the Kexts folder and add the latest version for Sequoia from [here](https://github.com/laobamac/itlwm/releases).
+It should work just fine changing a kext: `AirportItlwm`. Right now I'm using a fork that only works with Tahoe, so remove `AirportItlwm.kext` from the Kexts folder and add the latest version for Sequoia from [here](https://github.com/laobamac/itlwm/releases). You will also need to change the MinKernel value to match Sequoia's. [See here](https://en.wikipedia.org/wiki/MacOS_Sequoia#Release_history).
 
 You could even tweak it to make it more secure by modifying the following in the `config.plist`:
 
-- `NVRAM > Add > 7C436110-AB2A-4BBB-A880-FE41995C9F82 > csr-active-config: 00000000`
-- `Misc > Security > SecureBootModel: Default`
+`Misc > Security > SecureBootModel: Default`
 
 # Troubleshooting
 
